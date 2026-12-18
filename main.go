@@ -34,7 +34,18 @@ input[type=range]{accent-color:#c6ff00;flex:1}label{font-size:12px;color:#8a9a8a
 #go{width:100%;padding:16px;font-size:16px;letter-spacing:3px;background:#c6ff00;color:#050607;font-weight:bold;border:none}
 #go:disabled{background:#263026;color:#5a6a5a;cursor:not-allowed}canvas{width:100%;border:1px solid #263026;background:#000}
 .note{font-size:12px;color:#8a9a8a;line-height:1.7}.note b{color:#c6ff00}#status{color:#00e5ff;font-size:13px;min-height:18px}
-</style></head><body><div class="wrap">
+.rail{position:fixed;top:0;bottom:0;width:70px;pointer-events:none;opacity:.5;
+background-image:radial-gradient(circle at 35px 35px,transparent 12px,#263026 13px,transparent 14px);
+background-size:70px 110px}
+.rail.l{left:0}.rail.r{right:0}
+.rail span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(180deg);
+writing-mode:vertical-rl;letter-spacing:6px;color:#3a4a3a;font-size:12px}
+@media(max-width:900px){.rail{display:none}}
+.note p{margin:0 0 14px;line-height:1.9}
+</style></head><body>
+<div class="rail l"><span>white · charcoal · grey · custom</span></div>
+<div class="rail r"><span>727 · 727 · 727</span></div>
+<div class="wrap">
 <h1>OSU//BG</h1><div class="sub">swap a map background for white, charcoal, your colour or your picture. runs on your pc, nothing uploads anywhere</div>
 <canvas id="anim" width="720" height="90" style="border:none;background:transparent;margin-bottom:8px"></canvas>
 <div class="card"><label>1. your maps (.osz, up to 727. yes, 727)</label><div class="row"></div>
@@ -54,16 +65,18 @@ input[type=range]{accent-color:#c6ff00;flex:1}label{font-size:12px;color:#8a9a8a
 <button id="go" disabled>GENERATE</button>
 <div class="card note" style="margin-top:16px"><b>How it works:</b> like rrtyui, this replaces the <b>beatmap background image</b> inside the .osz with a solid colour. The .osu difficulty files stay byte-identical, so the beatmap checksum does not change and scores / pp submit normally. Import the generated .osz into osu! stable and set background dim to <b>0%</b> so you see the new background. If the map is already imported, osu! may keep the old copy: delete the old mapset in-game first, then import. Storyboards and videos can still cover the background.</div>
 <div class="note" style="margin-top:18px;border-top:1px solid #263026;padding-top:14px">
-<b>Privacy:</b> OSU//BG runs 100% locally on your computer. It collects no data, has no analytics, no accounts and makes no network requests. Your files never leave your machine.<br>
-<b>Disclaimer:</b> fan-made tool, not affiliated with osu! or ppy Pty Ltd. Provided as-is, without warranty; use at your own risk and keep backups of your original maps. The authors are not responsible for lost files, rejected scores or account actions.<br>
-<b>Rules note:</b> in theory this violates nothing: it only swaps the background image, like background dim or a skin. Difficulty (.osu) files stay byte-identical, gameplay, timing and hit objects are untouched, so the beatmap checksum and score submission are unchanged. This is not legal advice and osu! staff have the final say on their rules.</div>
+<p><b>Privacy:</b> OSU//BG runs 100% locally on your computer. It collects no data, has no analytics, no accounts and makes no network requests. Your files never leave your machine.</p>
+<p><b>Disclaimer:</b> fan-made tool, not affiliated with osu! or ppy Pty Ltd. Provided as-is, without warranty; use at your own risk and keep backups of your original maps. The authors are not responsible for lost files, rejected scores or account actions.</p>
+<p><b>Rules note:</b> in theory this violates nothing: it only swaps the background image, like background dim or a skin. Difficulty (.osu) files stay byte-identical, gameplay, timing and hit objects are untouched, so the beatmap checksum and score submission are unchanged. This is not legal advice and osu! staff have the final say on their rules.</p></div>
 </div><script>
 let files=[];let customImg=null;const $=id=>document.getElementById(id);
 const presets={white:['#ffffff',100],charcoal:['#2b2b2b',100],grey:['#808080',100],black:['#000000',100]};
 function sync(){ $('hex').value=$('color').value.toUpperCase(); draw(); }
 function draw(){const c=$('prev').getContext('2d');c.fillStyle='#000';c.fillRect(0,0,720,300);
+ c.filter='blur('+($('blur')?$('blur').value/3:0)+'px)';
  const a=1;if(window._customPreview){c.drawImage(window._customPreview,0,0,720,300);}
- else{c.fillStyle=$('color').value;c.fillRect(0,0,720,300);}
+ else{c.fillStyle=$('color').value;c.fillRect(-20,-20,760,340);}c.filter='none';
+ if($('border')&&$('border').checked){c.strokeStyle='rgba(128,128,128,0.9)';c.lineWidth=3;c.strokeRect(130,24,460,252);}
  const cols=(!window._customPreview&&a>0.35)?['#1e3cc8','#c81e3c']:['#fff2dc','#d2dcff'];
  [[250,110],[390,80],[500,170],[330,210]].forEach((p,i)=>{c.beginPath();c.arc(p[0],p[1],34,0,7);c.strokeStyle=cols[i%2];c.lineWidth=7;c.stroke();
  c.beginPath();c.arc(p[0],p[1],52,0,7);c.strokeStyle=cols[i%2];c.lineWidth=3;c.globalAlpha=.7;c.stroke();c.globalAlpha=1;});
@@ -93,17 +106,32 @@ $('go').onclick=async()=>{const fd=new FormData();files.forEach(f=>fd.append('os
  const blob=await r.blob();const a=document.createElement('a');a.href=URL.createObjectURL(blob);
  a.download=files.length===1?files[0].name.replace(/\.osz$/i,'')+'-bg.osz':'osu-bg-maps.zip';a.click();
  $('status').textContent='done. double-click the downloaded .osz to import into osu! stable, set dim to 0%';};
-$('blur').oninput=()=>$('blurVal').textContent=$('blur').value;
+$('blur').oninput=()=>{$('blurVal').textContent=$('blur').value;draw();};
+$('border').onchange=draw;$('blurOriginal').onchange=draw;
 sync();
-// tiny approach-circle animation, drawn by hand, no game assets
+// tiny approach-circle animation: circles appear one after another
+// in a jump pattern, ring shrinks, cursor follows. drawn by hand.
 (function(){const c=$('anim').getContext('2d');let t=0;
-const spots=[[90,45],[250,30],[420,55],[580,35],[680,60]];
+const spots=[[80,55],[190,28],[300,62],[410,30],[520,60],[630,32]];
 function frame(){t+=0.016;c.clearRect(0,0,720,90);
- spots.forEach((p,i)=>{const ph=(t*0.7+i*0.37)%1;const r=14+34*(1-ph);
-  c.beginPath();c.arc(p[0],p[1],14,0,7);c.strokeStyle=i%2?'#d2dcff':'#fff2dc';c.lineWidth=4;c.stroke();
-  c.beginPath();c.arc(p[0],p[1],r,0,7);c.strokeStyle='#c6ff00';c.lineWidth=2;c.globalAlpha=0.25+0.75*ph;c.stroke();c.globalAlpha=1;});
- const cx=60+((t*140)%640),cy=45+Math.sin(t*3)*22;
- c.beginPath();c.moveTo(cx-46,cy-Math.sin((t-0.12)*3)*22);c.lineTo(cx,cy);c.strokeStyle='#00e5ff';c.lineWidth=3;c.stroke();
+ const cycle=spots.length*0.55, tt=t%cycle;
+ spots.forEach((p,i)=>{const local=tt-i*0.55;
+  if(local<-0.55||local>1.1)return;
+  const ph=Math.max(0,Math.min(1,local/0.55));
+  const r=14+40*(1-ph);
+  c.beginPath();c.arc(p[0],p[1],14,0,7);
+  c.strokeStyle=i%2?'#d2dcff':'#fff2dc';c.lineWidth=4;
+  c.globalAlpha=local>0.55?Math.max(0,1-(local-0.55)/0.4):1;c.stroke();
+  if(local<=0.55){c.beginPath();c.arc(p[0],p[1],r,0,7);
+   c.strokeStyle='#c6ff00';c.lineWidth=2;c.globalAlpha=0.3+0.7*ph;c.stroke();}
+  c.globalAlpha=1;});
+ const idx=Math.min(spots.length-1,Math.floor(tt/0.55));
+ const frac=(tt-idx*0.55)/0.55;
+ const a=spots[Math.max(0,idx-1)],b=spots[idx];
+ const cx=a[0]+(b[0]-a[0])*Math.min(1,frac*1.6);
+ const cy=a[1]+(b[1]-a[1])*Math.min(1,frac*1.6);
+ c.beginPath();c.moveTo(cx-34,cy+8);c.lineTo(cx,cy);
+ c.strokeStyle='#00e5ff';c.lineWidth=3;c.stroke();
  c.beginPath();c.arc(cx,cy,8,0,7);c.fillStyle='#c6ff00';c.fill();
  requestAnimationFrame(frame);}frame();})();
 </script></body></html>`
