@@ -20,9 +20,10 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
+	"time"
 )
 
-const ui = `<!doctype html><html><head><meta charset="utf-8"><title>osu//bg</title>
+const ui = `<!doctype html><html><head><meta charset="utf-8"><title>osu//bg v0.3.4</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#111014;color:#ece9e2;font-family:"Segoe UI",system-ui,sans-serif;padding:36px 20px 60px}
@@ -62,7 +63,7 @@ footer{margin-top:28px;border-top:1px solid #2b2933;padding-top:20px}
 footer p{color:#8f8a80;font-size:13px;line-height:1.85;margin:0 0 16px;max-width:760px}
 footer b{color:#b8b3a9}
 </style></head><body><div class="page">
-<header><h1>osu<span class="slash">//</span>bg</h1>
+<header><h1>osu<span class="slash">//</span>bg <span style="font-size:14px;color:#8f8a80;font-weight:400">v0.3.4</span></h1>
 <p class="tag">Swap a map background for white, charcoal, your colour or your picture. Made after finding out rrtyui used to do this by hand. Runs on your PC, nothing uploads anywhere.</p></header>
 <canvas id="anim" width="1120" height="100"></canvas>
 <div class="layout">
@@ -481,15 +482,22 @@ func convertOpts(data []byte, o options) ([]byte, error) {
 	// Blend chosen colour with opacity over black, then make it solid:
 	// a beatmap background has no transparency in gameplay.
 	replaced := 0
+	bgCache := map[string][]byte{}
 	var out bytes.Buffer
 	zw := zip.NewWriter(&out)
 	for _, name := range order {
 		content := contents[name]
 		lower := strings.ToLower(name)
 		if bgs[lower] || bgs[strings.ToLower(filepath.Base(name))] {
-			content, err = makeBackground(name, content, o)
-			if err != nil {
-				return nil, err
+			ext := strings.ToLower(filepath.Ext(name))
+			if cached, ok := bgCache[ext]; ok && !o.blurOriginal {
+				content = cached
+			} else {
+				content, err = makeBackground(name, content, o)
+				if err != nil {
+					return nil, err
+				}
+				bgCache[ext] = content
 			}
 			replaced++
 		}
@@ -574,6 +582,8 @@ func main() {
 		if opts.blur > 50 {
 			opts.blur = 50
 		}
+		started := time.Now()
+		defer func() { fmt.Println("convert finished in", time.Since(started)) }()
 		type result struct {
 			name string
 			data []byte
