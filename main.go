@@ -23,47 +23,52 @@ import (
 	"time"
 )
 
-const ui = `<!doctype html><html><head><meta charset="utf-8"><title>osu//bg v0.3.4</title>
+const ui = `<!doctype html><html><head><meta charset="utf-8"><title>osu//bg v0.4.0</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#111014;color:#ece9e2;font-family:"Segoe UI",system-ui,sans-serif;padding:36px 20px 60px}
+body{margin:0;color:#ece9e2;font-family:"Segoe UI",system-ui,sans-serif;padding:64px 24px 72px;
+background:radial-gradient(900px 420px at 50% -120px,#c6ff0014,transparent 65%),#111014}
 .page{max-width:1120px;margin:0 auto}
 header{margin-bottom:8px}
-h1{font-size:40px;margin:0;font-weight:800;letter-spacing:-1px}
+h1{font-size:clamp(48px,7vw,76px);margin:0;font-weight:800;letter-spacing:-.04em;line-height:.95}
 h1 .slash{color:#c6ff00}
-.tag{color:#a49f96;margin:8px 0 0;font-size:16px;max-width:560px;line-height:1.55}
-.layout{display:grid;grid-template-columns:300px 1fr;gap:22px;margin-top:18px;align-items:start}
+.tag{color:#a49f96;margin:16px 0 0;font-size:17px;max-width:560px;line-height:1.65}
+.layout{display:grid;grid-template-columns:300px 1fr;gap:24px;margin-top:24px;align-items:start}
 @media(max-width:860px){.layout{grid-template-columns:1fr}}
-.side{display:grid;gap:16px;position:sticky;top:20px}
+.side{display:grid;gap:16px;position:sticky;top:24px}
 @media(max-width:860px){.side{position:static}}
-.box{background:#1a191f;border:1px solid #2b2933;border-radius:14px;padding:18px 20px}
-.box h3{margin:0 0 10px;font-size:14px;text-transform:uppercase;letter-spacing:1.5px;color:#c6ff00}
-.box p,.box li{color:#b8b3a9;font-size:14px;line-height:1.65}
+.box{background:#1a191f;border:1px solid #2b2933;border-radius:16px;padding:20px 22px}
+.box h3{margin:0 0 12px;font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:#c6ff00;font-family:Consolas,monospace}
+.box p,.box li{color:#b8b3a9;font-size:14px;line-height:1.7}
 .box ol,.box ul{margin:0;padding-left:18px}
-.box .rank b{color:#ece9e2}
-.card{background:#1a191f;border:1px solid #2b2933;border-radius:14px;padding:24px;margin-bottom:18px}
-.card h2{margin:0 0 16px;font-size:17px}
-#drop{border:2px dashed #3d3a47;border-radius:12px;padding:38px 16px;text-align:center;cursor:pointer;color:#c6ff00;font-size:16px}
-#drop:hover,#drop.over{border-color:#c6ff00;background:#c6ff000d}
-#status{color:#9fd8e8;font-size:13px;margin-top:12px;min-height:18px;word-break:break-word}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
-button{background:#22212a;color:#ece9e2;border:1px solid #3d3a47;border-radius:9px;padding:10px 16px;font-family:inherit;font-size:14px;cursor:pointer}
-button:hover{border-color:#8a8698}
+.card{background:#1a191f;border:1px solid #2b2933;border-radius:16px;padding:28px;margin-bottom:20px;
+box-shadow:0 24px 48px -32px #000}
+.card h2{margin:0 0 20px;font-size:15px;text-transform:uppercase;letter-spacing:.12em;font-family:Consolas,monospace;color:#a49f96}
+#drop{border:2px dashed #3d3a47;border-radius:14px;padding:44px 16px;text-align:center;cursor:pointer;
+color:#c6ff00;font-size:17px;transition:border-color .2s,background .2s,transform .2s}
+#drop:hover,#drop.over{border-color:#c6ff00;background:#c6ff000d;transform:translateY(-1px)}
+#status{color:#9fd8e8;font-size:13px;margin-top:14px;min-height:18px;word-break:break-word}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0}
+button{background:#22212a;color:#ece9e2;border:1px solid #3d3a47;border-radius:999px;padding:10px 18px;
+font-family:inherit;font-size:14px;cursor:pointer;transition:border-color .18s,color .18s,transform .18s}
+button:hover{border-color:#8a8698;transform:translateY(-1px)}
 button.on{border-color:#c6ff00;color:#c6ff00}
-input[type=color]{width:52px;height:40px;background:none;border:1px solid #3d3a47;border-radius:9px;padding:2px}
-input[type=text]{background:#111014;color:#ece9e2;border:1px solid #3d3a47;border-radius:9px;padding:10px;width:110px;font-family:inherit}
-input[type=range]{accent-color:#c6ff00;flex:1}
+input[type=color]{width:52px;height:40px;background:none;border:1px solid #3d3a47;border-radius:10px;padding:2px}
+input[type=text]{background:#111014;color:#ece9e2;border:1px solid #3d3a47;border-radius:10px;padding:10px;width:110px;font-family:inherit}
 label{font-size:14px;color:#b8b3a9}
-#go{width:100%;padding:17px;font-size:17px;font-weight:700;background:#c6ff00;color:#111014;border:none;border-radius:12px;cursor:pointer}
+#go{width:100%;padding:18px;font-size:17px;font-weight:700;background:#c6ff00;color:#111014;border:none;
+border-radius:14px;cursor:pointer;transition:transform .18s,box-shadow .18s}
+#go:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 16px 32px -16px #c6ff0088}
 #go:disabled{background:#2b2933;color:#6e6a78;cursor:not-allowed}
-canvas{width:100%;border-radius:12px;background:#000}
+canvas{width:100%;border-radius:14px;background:#000}
 #anim{background:transparent;border-radius:0}
 .note{font-size:13px;color:#8f8a80;line-height:1.7}
-footer{margin-top:28px;border-top:1px solid #2b2933;padding-top:20px}
-footer p{color:#8f8a80;font-size:13px;line-height:1.85;margin:0 0 16px;max-width:760px}
+footer{margin-top:40px;border-top:1px solid #2b2933;padding-top:24px}
+footer p{color:#8f8a80;font-size:13px;line-height:1.9;margin:0 0 16px;max-width:760px}
 footer b{color:#b8b3a9}
+::selection{background:#c6ff00;color:#111014}
 </style></head><body><div class="page">
-<header><h1>osu<span class="slash">//</span>bg <span style="font-size:14px;color:#8f8a80;font-weight:400">v0.3.4</span></h1>
+<header><h1>osu<span class="slash">//</span>bg <span style="font-size:14px;color:#8f8a80;font-weight:400">v0.4.0</span></h1>
 <p class="tag">Swap a map background for white, charcoal, your colour or your picture. Made after finding out rrtyui used to do this by hand. Runs on your PC, nothing uploads anywhere.</p></header>
 <canvas id="anim" width="1120" height="100"></canvas>
 <div class="layout">
