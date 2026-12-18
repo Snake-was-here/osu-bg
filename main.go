@@ -23,7 +23,7 @@ import (
 	"time"
 )
 
-const ui = `<!doctype html><html><head><meta charset="utf-8"><title>osu//bg v0.4.0</title>
+const ui = `<!doctype html><html><head><meta charset="utf-8"><title>osu//bg v0.4.1</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;color:#ece9e2;font-family:"Segoe UI",system-ui,sans-serif;padding:64px 24px 72px;
@@ -33,8 +33,8 @@ header{margin-bottom:8px}
 h1{font-size:clamp(48px,7vw,76px);margin:0;font-weight:800;letter-spacing:-.04em;line-height:.95}
 h1 .slash{color:#c6ff00}
 .tag{color:#a49f96;margin:16px 0 0;font-size:17px;max-width:560px;line-height:1.65}
-.layout{display:grid;grid-template-columns:300px 1fr;gap:24px;margin-top:24px;align-items:start}
-@media(max-width:860px){.layout{grid-template-columns:1fr}}
+.layout{display:grid;grid-template-columns:260px 1fr 260px;gap:24px;margin-top:24px;align-items:start}
+@media(max-width:1080px){.layout{grid-template-columns:1fr}}
 .side{display:grid;gap:16px;position:sticky;top:24px}
 @media(max-width:860px){.side{position:static}}
 .box{background:#1a191f;border:1px solid #2b2933;border-radius:16px;padding:20px 22px}
@@ -68,7 +68,7 @@ footer p{color:#8f8a80;font-size:13px;line-height:1.9;margin:0 0 16px;max-width:
 footer b{color:#b8b3a9}
 ::selection{background:#c6ff00;color:#111014}
 </style></head><body><div class="page">
-<header><h1>osu<span class="slash">//</span>bg <span style="font-size:14px;color:#8f8a80;font-weight:400">v0.4.0</span></h1>
+<header><h1>osu<span class="slash">//</span>bg <span style="font-size:14px;color:#8f8a80;font-weight:400">v0.4.1</span></h1>
 <p class="tag">Swap a map background for white, charcoal, your colour or your picture. Made after finding out rrtyui used to do this by hand. Runs on your PC, nothing uploads anywhere.</p></header>
 <canvas id="anim" width="1120" height="100"></canvas>
 <div class="layout">
@@ -78,9 +78,6 @@ footer b{color:#b8b3a9}
 <li>Drop it here, pick a background</li>
 <li>Double-click the new file, play as usual</li>
 <li>Set background dim to 0%</li></ol></div>
-<div class="box"><h3>Scores and pp</h3>
-<p>Only the background picture changes. Difficulty files stay identical, so the map checksum and score submission work normally.</p>
-<p>Map already imported? Delete the old mapset in-game first, then import the new one.</p></div>
 </aside>
 <main>
 <div class="card"><h2>1. Your maps</h2>
@@ -97,7 +94,10 @@ footer b{color:#b8b3a9}
 <label>Your resolution</label><input type="text" id="resW" value="1920" style="width:70px"><span>×</span><input type="text" id="resH" value="1080" style="width:70px"></div>
 <canvas id="prev" width="720" height="300"></canvas></div>
 <button id="go" disabled>Generate</button>
-</main></div>
+</main><aside class="side"><div class="box"><h3>Scores and pp</h3>
+<p>Only the background picture changes. Difficulty files stay identical, so the map checksum and score submission work normally.</p>
+<p>Map already imported? Delete the old mapset in-game first, then import the new one.</p></div>
+</aside></div>
 <footer>
 <p><b>Privacy.</b> This runs 100% locally on your computer. No data collection, no analytics, no accounts, no network requests. Your files never leave your machine.</p>
 <p><b>Disclaimer.</b> Fan-made tool, not affiliated with osu! or ppy Pty Ltd. Provided as-is, without warranty. Use at your own risk and keep backups of your original maps. The authors are not responsible for lost files, rejected scores or account actions.</p>
