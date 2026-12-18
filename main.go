@@ -11,6 +11,7 @@ import (
 	"image/jpeg"
 	"image/png"
 	"io"
+	"net"
 	"net/http"
 	"os"
 	"os/exec"
@@ -142,8 +143,10 @@ $('imgFile').onchange=()=>{customImg=$('imgFile').files[0]||null;
  if(customImg){const img=new Image();img.onload=()=>{window._customPreview=img;draw();};img.src=URL.createObjectURL(customImg);}};
 $('go').onclick=async()=>{const fd=new FormData();files.forEach(f=>fd.append('osz',f));if(customImg)fd.append('image',customImg);fd.append('color',$('color').value);
  fd.append('blur',$('blur').value);fd.append('blurOriginal',$('blurOriginal').checked?'1':'0');fd.append('border',$('border').checked?'1':'0');fd.append('resW',$('resW').value);fd.append('resH',$('resH').value);
+ const t0=Date.now();const tick=setInterval(()=>{$('status').textContent='Generating '+files.length+' map(s)... '+Math.round((Date.now()-t0)/1000)+'s';},500);
  $('status').textContent='Generating...';
  const r=await fetch('/convert',{method:'POST',body:fd});
+ clearInterval(tick);
  if(!r.ok){$('status').textContent='Error: '+await r.text();return;}
  const blob=await r.blob();const a=document.createElement('a');a.href=URL.createObjectURL(blob);
  a.download=files.length===1?files[0].name.replace(/\.osz$/i,'')+'-bg.osz':'osu-bg-maps.zip';a.click();
@@ -297,11 +300,12 @@ func stretchImage(src image.Image) *image.NRGBA {
 }
 
 // boxBlur is a separable sliding-window blur, radius in pixels.
-func boxBlur(img *image.NRGBA, radius int) *image.NRGBA {
+func boxBlurSmall(img *image.NRGBA, radius int) *image.NRGBA {
 	if radius <= 0 {
 		return img
 	}
-	w, h := 1920, 1080
+	b := img.Bounds()
+	w, h := b.Dx(), b.Dy()
 	tmp := image.NewNRGBA(image.Rect(0, 0, w, h))
 	out := image.NewNRGBA(image.Rect(0, 0, w, h))
 	pass := func(src, dst *image.NRGBA, horizontal bool) {
@@ -399,7 +403,21 @@ func makeBackground(name string, original []byte, o options) ([]byte, error) {
 		}
 	}
 	if o.blur > 0 && (o.custom != nil || o.blurOriginal) {
-		img = boxBlur(img, o.blur)
+		// Blur at quarter size then upscale: same look, ~16x faster.
+		small := image.NewNRGBA(image.Rect(0, 0, 480, 270))
+		for y := 0; y < 270; y++ {
+			for x := 0; x < 480; x++ {
+				small.SetNRGBA(x, y, img.NRGBAAt(x*4, y*4))
+			}
+		}
+		r := o.blur / 4
+		if r < 1 {
+			r = 1
+		}
+		// boxBlur assumes 1920x1080, so blur via a scaled copy trick:
+		// temporarily blur the small image with its own dimensions.
+		small = boxBlurSmall(small, r)
+		img = stretchImage(small)
 	}
 	if o.border {
 		drawBorder(img, o.resW, o.resH)
@@ -598,6 +616,17 @@ func main() {
 		zw.Close()
 		w.Write(bundle.Bytes())
 	})
+	ln, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", *port))
+	for err != nil && *port < 8785 {
+		*port++
+		ln, err = net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", *port))
+	}
+	if err != nil {
+		fmt.Println("could not start local server:", err)
+		fmt.Println("press Enter to close")
+		fmt.Scanln()
+		os.Exit(1)
+	}
 	url := fmt.Sprintf("http://127.0.0.1:%d", *port)
 	fmt.Println("OSU//BG running at", url, "- close this window to stop")
 	if !*noOpen {
@@ -610,7 +639,7 @@ func main() {
 			exec.Command("xdg-open", url).Start()
 		}
 	}
-	if err := http.ListenAndServe(fmt.Sprintf("127.0.0.1:%d", *port), nil); err != nil {
+	if err := http.Serve(ln, nil); err != nil {
 		fmt.Println("error:", err)
 		os.Exit(1)
 	}
