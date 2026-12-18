@@ -1,6 +1,6 @@
 # OSU//BG
 
-[![Download OSU-BG.exe](assets/download.png)](https://github.com/Snake-was-here/osu-bg/releases/download/v0.3.3/OSU-BG.exe)
+[![Download OSU-BG.exe](assets/download.png)](https://github.com/Snake-was-here/osu-bg/releases/download/v0.3.4/OSU-BG.exe)
 
 
 Replace osu! beatmap backgrounds with a solid colour or your own image,
@@ -11,7 +11,7 @@ Single lightweight Windows .exe (~5.8 MB), no install, runs 100% locally.
 
 ## Download
 
-### [⬇ Download OSU-BG.exe](https://github.com/Snake-was-here/osu-bg/releases/download/v0.3.3/OSU-BG.exe)
+### [⬇ Download OSU-BG.exe](https://github.com/Snake-was-here/osu-bg/releases/download/v0.3.4/OSU-BG.exe)
 
 Direct download, no GitHub account needed. Windows may show a SmartScreen
 warning because the exe is unsigned: More info -> Run anyway.
