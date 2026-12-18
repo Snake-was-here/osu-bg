@@ -6,6 +6,13 @@ Batch up to 20 maps at once.
 
 Single lightweight Windows .exe (~5.8 MB), no install, runs 100% locally.
 
+## Download
+
+### [⬇ Download OSU-BG.exe](https://github.com/Snake-was-here/osu-bg/releases/download/v0.1.0/OSU-BG.exe)
+
+Direct download, no GitHub account needed. Windows may show a SmartScreen
+warning because the exe is unsigned: More info -> Run anyway.
+
 ![status](https://img.shields.io/badge/osu!-stable-c6ff00)
 
 ## Why
