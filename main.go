@@ -87,8 +87,6 @@ footer b{color:#b8b3a9}
 <button id="imgBtn" type="button">Custom image</button><span id="imgName" class="note"></span>
 <input type="file" id="imgFile" accept="image/png,image/jpeg,image/gif" hidden></div>
 <p class="note">Custom image tip: use 1920×1080 (16:9). Other sizes get stretched to fit, no cropping.</p>
-<div class="row"><label>Blur <span id="blurVal">0</span></label><input type="range" id="blur" min="0" max="50" value="0"></div>
-<div class="row"><label><input type="checkbox" id="blurOriginal"> Blur the original background instead</label></div>
 <div class="row"><label><input type="checkbox" id="border"> Draw play area square on the background</label>
 <label>Your resolution</label><input type="text" id="resW" value="1920" style="width:70px"><span>×</span><input type="text" id="resH" value="1080" style="width:70px"></div>
 <canvas id="prev" width="720" height="300"></canvas></div>
@@ -102,29 +100,38 @@ footer b{color:#b8b3a9}
 let files=[];let customImg=null;const $=id=>document.getElementById(id);
 const presets={white:['#ffffff',100],charcoal:['#2b2b2b',100],grey:['#808080',100],black:['#000000',100]};
 function sync(){ $('hex').value=$('color').value.toUpperCase(); draw(); }
-function draw(){const c=$('prev').getContext('2d');c.fillStyle='#000';c.fillRect(0,0,720,300);
- const blurPx=$('blur')?$('blur').value/2.5:0;
- c.filter='blur('+blurPx+'px)';
- if(window._customPreview){c.drawImage(window._customPreview,-30,-30,780,360);}
- else if($('blurOriginal')&&$('blurOriginal').checked||blurPx>0){
-  // colourful stand-in for a real map background, so blur is visible
-  const g=c.createLinearGradient(0,0,720,300);
-  g.addColorStop(0,'#3b2d8f');g.addColorStop(.5,'#c2185b');g.addColorStop(1,'#f59e0b');
-  c.fillStyle=g;c.fillRect(-30,-30,780,360);
-  [[140,80,70,'#22d3ee'],[560,70,90,'#a3e635'],[360,230,80,'#f472b6'],[640,240,60,'#facc15']]
-   .forEach(b=>{c.beginPath();c.arc(b[0],b[1],b[2],0,7);c.fillStyle=b[3];c.globalAlpha=.75;c.fill();c.globalAlpha=1;});
-  if(!($('blurOriginal')&&$('blurOriginal').checked)){
-   c.globalAlpha=.55;c.fillStyle=$('color').value;c.fillRect(-30,-30,780,360);c.globalAlpha=1;}
- } else {c.fillStyle=$('color').value;c.fillRect(-30,-30,780,360);}
- c.filter='none';
+let prevT=0;const prevTrail=[];
+function draw(){ /* background redraw happens in the animation loop */ }
+function drawPreview(){const c=$('prev').getContext('2d');prevT+=0.016;
+ c.fillStyle='#000';c.fillRect(0,0,720,300);
+ if(window._customPreview){c.drawImage(window._customPreview,0,0,720,300);}
+ else{c.fillStyle=$('color').value;c.fillRect(0,0,720,300);}
  if($('border')&&$('border').checked){c.strokeStyle='rgba(128,128,128,0.9)';c.lineWidth=3;c.strokeRect(130,24,460,252);}
  const cols=!window._customPreview?['#1e3cc8','#c81e3c']:['#fff2dc','#d2dcff'];
- // smaller circles in a star pattern
- const cx=360,cy=150,R=95,star=[];
+ const cx=360,cy=150,R=95,star=[],step=0.95;
  for(let i=0;i<5;i++){const a=-Math.PI/2+i*2*Math.PI/5;star.push([cx+R*Math.cos(a),cy+R*Math.sin(a)]);}
- star.forEach((p,i)=>{c.beginPath();c.arc(p[0],p[1],20,0,7);c.strokeStyle=cols[i%2];c.lineWidth=5;c.stroke();
- c.beginPath();c.arc(p[0],p[1],32,0,7);c.strokeStyle=cols[i%2];c.lineWidth=2;c.globalAlpha=.7;c.stroke();c.globalAlpha=1;});
- c.beginPath();c.arc(cx,cy,7,0,7);c.fillStyle='#c6ff00';c.fill();}
+ const cycle=star.length*step+0.8, tt=prevT%cycle;
+ star.forEach((p,i)=>{const local=tt-i*step;
+  if(local<-step||local>1.5)return;
+  const ph=Math.max(0,Math.min(1,local/step));
+  const fade=local>step?Math.max(0,1-(local-step)/0.5):1;
+  c.beginPath();c.arc(p[0],p[1],20,0,7);c.strokeStyle=cols[i%2];c.lineWidth=5;c.globalAlpha=fade;c.stroke();
+  if(local<=step){c.beginPath();c.arc(p[0],p[1],20+30*(1-ph),0,7);
+   c.strokeStyle='#7aa800';c.lineWidth=2;c.globalAlpha=(0.25+0.75*ph)*fade;c.stroke();}
+  c.globalAlpha=1;});
+ const idx=Math.min(star.length-1,Math.floor(tt/step));
+ const frac=Math.min(1,(tt-idx*step)/step);
+ const a=star[Math.max(0,idx-1)],b=star[idx];
+ const e=frac<0.5?2*frac*frac:1-Math.pow(-2*frac+2,2)/2;
+ const px=a[0]+(b[0]-a[0])*e, py=a[1]+(b[1]-a[1])*e;
+ prevTrail.push([px,py]);if(prevTrail.length>26)prevTrail.shift();
+ prevTrail.forEach((p,i)=>{const k=i/prevTrail.length;
+  c.beginPath();c.arc(p[0],p[1],2+5*k,0,7);
+  c.fillStyle='#00b8d9';c.globalAlpha=k*0.55;c.fill();});
+ c.globalAlpha=1;
+ c.beginPath();c.arc(px,py,8,0,7);c.fillStyle='#c6ff00';c.fill();
+ requestAnimationFrame(drawPreview);}
+requestAnimationFrame(drawPreview);
 document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-preset]').forEach(x=>x.classList.remove('on'));b.classList.add('on');
  const p=presets[b.dataset.preset];$('color').value=p[0];customImg=null;window._customPreview=null;$('imgName').textContent='';sync();});
 $('color').oninput=sync;
@@ -142,7 +149,7 @@ $('imgFile').onchange=()=>{customImg=$('imgFile').files[0]||null;
  $('imgName').textContent=customImg?customImg.name:'';
  if(customImg){const img=new Image();img.onload=()=>{window._customPreview=img;draw();};img.src=URL.createObjectURL(customImg);}};
 $('go').onclick=async()=>{const fd=new FormData();files.forEach(f=>fd.append('osz',f));if(customImg)fd.append('image',customImg);fd.append('color',$('color').value);
- fd.append('blur',$('blur').value);fd.append('blurOriginal',$('blurOriginal').checked?'1':'0');fd.append('border',$('border').checked?'1':'0');fd.append('resW',$('resW').value);fd.append('resH',$('resH').value);
+ fd.append('blur','0');fd.append('blurOriginal','0');fd.append('border',$('border').checked?'1':'0');fd.append('resW',$('resW').value);fd.append('resH',$('resH').value);
  const t0=Date.now();const tick=setInterval(()=>{$('status').textContent='Generating '+files.length+' map(s)... '+Math.round((Date.now()-t0)/1000)+'s';},500);
  $('status').textContent='Generating...';
  const r=await fetch('/convert',{method:'POST',body:fd});
@@ -151,8 +158,7 @@ $('go').onclick=async()=>{const fd=new FormData();files.forEach(f=>fd.append('os
  const blob=await r.blob();const a=document.createElement('a');a.href=URL.createObjectURL(blob);
  a.download=files.length===1?files[0].name.replace(/\.osz$/i,'')+'-bg.osz':'osu-bg-maps.zip';a.click();
  $('status').textContent='Done. Double-click the downloaded file to import, set dim to 0%.';};
-$('blur').oninput=()=>{$('blurVal').textContent=$('blur').value;draw();};
-$('border').onchange=draw;$('blurOriginal').onchange=draw;
+$('border').onchange=draw;
 sync();
 // Slow approach circles, one after another, with a real fading trail.
 // All drawn by hand here, no game assets.
