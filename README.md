@@ -1,5 +1,8 @@
 # OSU//BG
 
+[![Download OSU-BG.exe](assets/download.png)](https://github.com/Snake-was-here/osu-bg/releases/download/v0.1.0/OSU-BG.exe)
+
+
 Replace osu! beatmap backgrounds with a solid colour or your own image,
 rrtyui-style. White, charcoal, grey, custom hex, or custom picture.
 Batch up to 20 maps at once.
