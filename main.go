@@ -71,11 +71,6 @@ footer b{color:#b8b3a9}
 <li>Drop it here, pick a background</li>
 <li>Double-click the new file, play as usual</li>
 <li>Set background dim to 0%</li></ol></div>
-<div class="box"><h3>What I tested</h3>
-<p class="rank">1. <b>White skin overlay</b>, easiest<br>
-2. <b>rrtyui grey map bg</b>, very good<br>
-3. <b>White map bg</b>, too much for me</p>
-<p>That is why grey has the crown. Your eyes may disagree.</p></div>
 <div class="box"><h3>Scores and pp</h3>
 <p>Only the background picture changes. Difficulty files stay identical, so the map checksum and score submission work normally.</p>
 <p>Map already imported? Delete the old mapset in-game first, then import the new one.</p></div>
@@ -107,14 +102,28 @@ let files=[];let customImg=null;const $=id=>document.getElementById(id);
 const presets={white:['#ffffff',100],charcoal:['#2b2b2b',100],grey:['#808080',100],black:['#000000',100]};
 function sync(){ $('hex').value=$('color').value.toUpperCase(); draw(); }
 function draw(){const c=$('prev').getContext('2d');c.fillStyle='#000';c.fillRect(0,0,720,300);
- c.filter='blur('+($('blur')?$('blur').value/3:0)+'px)';
- if(window._customPreview){c.drawImage(window._customPreview,-20,-20,760,340);}
- else{c.fillStyle=$('color').value;c.fillRect(-20,-20,760,340);}c.filter='none';
+ const blurPx=$('blur')?$('blur').value/2.5:0;
+ c.filter='blur('+blurPx+'px)';
+ if(window._customPreview){c.drawImage(window._customPreview,-30,-30,780,360);}
+ else if($('blurOriginal')&&$('blurOriginal').checked||blurPx>0){
+  // colourful stand-in for a real map background, so blur is visible
+  const g=c.createLinearGradient(0,0,720,300);
+  g.addColorStop(0,'#3b2d8f');g.addColorStop(.5,'#c2185b');g.addColorStop(1,'#f59e0b');
+  c.fillStyle=g;c.fillRect(-30,-30,780,360);
+  [[140,80,70,'#22d3ee'],[560,70,90,'#a3e635'],[360,230,80,'#f472b6'],[640,240,60,'#facc15']]
+   .forEach(b=>{c.beginPath();c.arc(b[0],b[1],b[2],0,7);c.fillStyle=b[3];c.globalAlpha=.75;c.fill();c.globalAlpha=1;});
+  if(!($('blurOriginal')&&$('blurOriginal').checked)){
+   c.globalAlpha=.55;c.fillStyle=$('color').value;c.fillRect(-30,-30,780,360);c.globalAlpha=1;}
+ } else {c.fillStyle=$('color').value;c.fillRect(-30,-30,780,360);}
+ c.filter='none';
  if($('border')&&$('border').checked){c.strokeStyle='rgba(128,128,128,0.9)';c.lineWidth=3;c.strokeRect(130,24,460,252);}
  const cols=!window._customPreview?['#1e3cc8','#c81e3c']:['#fff2dc','#d2dcff'];
- [[250,110],[390,80],[500,170],[330,210]].forEach((p,i)=>{c.beginPath();c.arc(p[0],p[1],34,0,7);c.strokeStyle=cols[i%2];c.lineWidth=7;c.stroke();
- c.beginPath();c.arc(p[0],p[1],52,0,7);c.strokeStyle=cols[i%2];c.lineWidth=3;c.globalAlpha=.7;c.stroke();c.globalAlpha=1;});
- c.beginPath();c.arc(440,130,9,0,7);c.fillStyle='#c6ff00';c.fill();}
+ // smaller circles in a star pattern
+ const cx=360,cy=150,R=95,star=[];
+ for(let i=0;i<5;i++){const a=-Math.PI/2+i*2*Math.PI/5;star.push([cx+R*Math.cos(a),cy+R*Math.sin(a)]);}
+ star.forEach((p,i)=>{c.beginPath();c.arc(p[0],p[1],20,0,7);c.strokeStyle=cols[i%2];c.lineWidth=5;c.stroke();
+ c.beginPath();c.arc(p[0],p[1],32,0,7);c.strokeStyle=cols[i%2];c.lineWidth=2;c.globalAlpha=.7;c.stroke();c.globalAlpha=1;});
+ c.beginPath();c.arc(cx,cy,7,0,7);c.fillStyle='#c6ff00';c.fill();}
 document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-preset]').forEach(x=>x.classList.remove('on'));b.classList.add('on');
  const p=presets[b.dataset.preset];$('color').value=p[0];customImg=null;window._customPreview=null;$('imgName').textContent='';sync();});
 $('color').oninput=sync;
