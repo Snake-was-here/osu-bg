@@ -7,6 +7,8 @@ Replace osu! beatmap backgrounds with a solid colour or your own image,
 rrtyui-style. White, charcoal, grey, custom hex, or custom picture.
 Batch up to 727 maps at once.
 
+![preview](assets/preview.gif)
+
 Single lightweight Windows .exe (~5.8 MB), no install, runs 100% locally.
 
 ## Download
